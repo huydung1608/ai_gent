@@ -9,20 +9,42 @@ Giám đốc (bạn)
 Trợ lý Giám đốc ── hiểu yêu cầu, chia nhỏ, giao việc, kiểm tra, tổng hợp báo cáo
    │
    ├──► Phòng Kỹ thuật / IT  (agent riêng, trả báo cáo về cho trợ lý)
-   └──► ... (thêm bộ phận trong tro_ly/cau_hinh.py)
+   └──► ... (thêm bộ phận khi cần)
 ```
 
 - Trợ lý tự quyết định việc nào cần giao, giao cho bộ phận nào; nhiều việc độc lập được các bộ phận làm **song song**.
-- Mọi việc đã giao được lưu trong **sổ công việc** `du_lieu/cong_viec.json` (id, bộ phận, trạng thái, báo cáo), nên có thể hỏi lại "việc #3 thế nào rồi?".
-- Các bộ phận hiện chỉ **soạn thảo**: kế hoạch, giải pháp, code, tài liệu... Chúng chưa thao tác được vào hệ thống thật (email, máy chủ, phần mềm của công ty).
+- Mọi việc đã giao được ghi vào **sổ công việc**, nên có thể hỏi lại "việc #3 thế nào rồi?".
+- Có hai cách chạy: **Cách 1** dùng gói Claude đang có (khuyên dùng), **Cách 2** là chương trình Python dùng Claude API (tính phí riêng).
 
-## Cài đặt
+## Cách 1 — Dùng trên claude.ai, theo gói Claude đang có (không cần API key)
+
+Repo có sẵn `CLAUDE.md` (biến Claude thành Trợ lý Giám đốc) và `.claude/agents/` (mỗi file
+là một bộ phận). Chỉ tính vào giới hạn sử dụng của gói Claude, không tốn thêm tiền.
+
+1. Gộp pull request vào nhánh `main` (để các file trên nằm ở nhánh chính).
+2. Vào **claude.ai/code**, chọn repository `ai_gent`, bắt đầu phiên mới.
+3. Giao việc như bình thường, ví dụ:
+   *"Công ty cần website bán hàng trong 2 tháng, ngân sách 200 triệu. Lên kế hoạch giúp anh."*
+   Trợ lý sẽ giao cho Phòng Kỹ thuật, nhận báo cáo, tổng hợp lại và ghi vào
+   `cong_viec/so-cong-viec.md`; báo cáo chi tiết nằm ở `cong_viec/bao-cao/`.
+
+Dùng được cả trên Claude Code ở máy tính (mở thư mục repo rồi gõ `claude`).
+
+Thêm bộ phận mới: xem `huong-dan/mau-bo-phan.md`.
+
+Chỉ muốn chat thường trong claude.ai (không cần repo)? Xem `huong-dan/claude-ai-project.md`.
+
+## Cách 2 — Chương trình Python chạy độc lập (cần API key, tính phí riêng)
+
+Ở cách này, sổ công việc lưu ở `du_lieu/cong_viec.json`, và các bộ phận chỉ soạn thảo (kế hoạch, giải pháp, code, tài liệu), không thao tác được vào hệ thống thật.
+
+### Cài đặt
 
 Cần Python 3.10 trở lên.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows (cmd): .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
@@ -36,7 +58,7 @@ ant auth login                    # đăng nhập bằng trình duyệt (tài kh
 export ANTHROPIC_API_KEY=sk-ant-...   # hoặc dùng API key lấy ở console.anthropic.com
 ```
 
-## Sử dụng
+### Sử dụng
 
 ```bash
 python main.py
@@ -62,9 +84,9 @@ tro_ly = TroLyGiamDoc()
 print(tro_ly.nhan_lenh("Kiểm tra giúp anh tình hình bảo mật hệ thống email"))
 ```
 
-## Thêm bộ phận mới
+### Thêm bộ phận mới
 
-Mở `tro_ly/cau_hinh.py`, thêm một mục vào `BO_PHAN` (đã có ví dụ Phòng Kinh doanh ở cuối file):
+Với chương trình Python: mở `tro_ly/cau_hinh.py`, thêm một mục vào `BO_PHAN` (đã có ví dụ Phòng Kinh doanh ở cuối file):
 
 ```python
 "nhan_su": {
@@ -76,7 +98,7 @@ Mở `tro_ly/cau_hinh.py`, thêm một mục vào `BO_PHAN` (đã có ví dụ P
 
 Trợ lý tự biết có bộ phận mới, không cần sửa gì khác.
 
-## Cấu trúc
+### Cấu trúc
 
 | File | Vai trò |
 |---|---|
@@ -86,7 +108,8 @@ Trợ lý tự biết có bộ phận mới, không cần sửa gì khác.
 | `tro_ly/bo_phan.py` | Agent của từng bộ phận |
 | `tro_ly/so_cong_viec.py` | Lưu sổ công việc ra file JSON |
 
-## Chi phí
+### Chi phí
 
 Mỗi lần giao việc gồm ít nhất 2 lượt gọi model (trợ lý + bộ phận), dùng `claude-opus-5-5`.
-Muốn tiết kiệm có thể hạ `EFFORT_BO_PHAN` trong `cau_hinh.py` xuống `medium` hoặc `low`.
+Muốn tiết kiệm: đổi `MODEL = "claude-haiku-5-5"` trong `cau_hinh.py` (rẻ hơn khoảng 40 lần),
+hoặc hạ `EFFORT_BO_PHAN` xuống `medium` / `low`.
